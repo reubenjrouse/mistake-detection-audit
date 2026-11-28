@@ -27,9 +27,9 @@ def match_pairs(key, features, rec, is_error, is_correct, tol):
     return np.array(pairs, dtype=int).reshape(-1, 2)
 
 
-def pair_metrics(score_error, score_correct, n_boot=1000, seed=0):
+def pair_metrics(score_error, score_correct, n_boot=1000, seed=0, clusters=None):
     """AUROC over all paired steps and pair accuracy (error scored above its partner; ties count half),
-    each with a 95% CI from resampling pairs."""
+    each with a 95% CI from resampling pairs, or whole clusters of pairs (e.g. the error step's recording)."""
     from sklearn.metrics import roc_auc_score
 
     def both(i):
@@ -42,6 +42,12 @@ def pair_metrics(score_error, score_correct, n_boot=1000, seed=0):
     rng = np.random.default_rng(seed)
     n = len(score_error)
     point = both(np.arange(n))
-    boots = np.array([both(rng.integers(0, n, n)) for _ in range(n_boot)])
+    if clusters is None:
+        boots = np.array([both(rng.integers(0, n, n)) for _ in range(n_boot)])
+    else:
+        uniq = np.unique(clusters)
+        members = {u: np.flatnonzero(clusters == u) for u in uniq}
+        boots = np.array([both(np.concatenate([members[u] for u in rng.choice(uniq, len(uniq))]))
+                          for _ in range(n_boot)])
     lo, hi = np.percentile(boots, [2.5, 97.5], axis=0)
     return point, lo, hi

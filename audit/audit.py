@@ -19,6 +19,7 @@ import csv
 
 import numpy as np
 from scipy.stats import rankdata
+from sklearn.ensemble import HistGradientBoostingClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import roc_auc_score
 from sklearn.model_selection import GroupKFold
@@ -37,6 +38,16 @@ parser.add_argument("--tol", default="0.75,0.75,2,2,2",
                     help="allowed difference per blind score in SDs: duration, position, order, rec. steps, rec. length")
 parser.add_argument("--boot", type=int, default=1000)
 parser.add_argument("--pairs_out", default="", help="save the matched pairs (csv)")
+parser.add_argument("--same_person", action="store_true",
+                    help="pair only steps of the same person (CaptainCook4D person_id; EgoPER: the u*_a* part "
+                         "of the recording name, which we take to be the participant)")
+parser.add_argument("--timing_model", default="logreg", choices=["logreg", "trees"],
+                    help="model for the gain over blind scores: logistic regression, or gradient-boosted trees "
+                         "(default settings) to check the gain is not an artifact of a weak timing model")
+parser.add_argument("--cluster_boot", action="store_true",
+                    help="pair CIs resample the error step's recording (all its pairs together) instead of pairs")
+parser.add_argument("--no_order", action="store_true",
+                    help="gain over blind scores without the step-order score (and the sum, which contains it)")
 args = parser.parse_args()
 
 t = np.load(args.table)
@@ -62,7 +73,9 @@ for path in args.method_scores:
 def cv_scores(X, y, r):
     out = np.empty(len(y))
     for fit, held in GroupKFold(5).split(X, y, r):
-        out[held] = LogisticRegression(max_iter=1000).fit(X[fit], y[fit]).decision_function(X[held])
+        model = (LogisticRegression(max_iter=1000) if args.timing_model == "logreg"
+                 else HistGradientBoostingClassifier(random_state=0))
+        out[held] = model.fit(X[fit], y[fit]).decision_function(X[held])
     return out
 
 
@@ -84,7 +97,10 @@ rank = lambda v: rankdata(v) / len(v)
 for gname, target in groups.items():
     idx = eval_idx[correct[eval_idx] | target[eval_idx]]
     y, r = target[idx], rec[idx]
-    blind = np.column_stack([rank(v) for v in [*bs["features"][idx].T, bs["sum"][idx]]])
+    columns = [*bs["features"][idx].T, bs["sum"][idx]]
+    if args.no_order:
+        columns = [c for k, c in zip(BLIND + ["sum"], columns) if k not in ("transition", "sum")]
+    blind = np.column_stack([rank(v) for v in columns])
     base = cv_scores(blind, y, r)
     print(f"\n{gname} errors vs correct steps: {y.sum()} vs {(~y).sum()}, {len(np.unique(r))} recordings; "
           f"blind scores alone: AUROC {roc_auc_score(y, base):.3f}")
@@ -102,9 +118,13 @@ for gname, target in groups.items():
 print("\n2. TIMING-MATCHED PAIRS")
 pool = t["recording_error"]
 tol = [float(v) for v in args.tol.split(",")]
+key = t["activity_id"].astype(str)
+if args.same_person:
+    person = t["person_id"] if "person_id" in t.files else np.array(["_".join(r.split("_")[1:3]) for r in rec])
+    key = np.char.add(np.char.add(key, "|"), person.astype(str))
 rows = []
 for gname in ["all", "execution"]:
-    pairs = match_pairs(t["activity_id"], bs["features"], rec, pool & groups[gname], pool & correct, tol)
+    pairs = match_pairs(key, bs["features"], rec, pool & groups[gname], pool & correct, tol)
     e, c = pairs[:, 0], pairs[:, 1]
     rows += [(gname, rec[i], step[i], f"{t['start'][i]:.2f}", f"{t['end'][i]:.2f}",
               rec[j], step[j], f"{t['start'][j]:.2f}", f"{t['end'][j]:.2f}") for i, j in pairs]
@@ -112,7 +132,7 @@ for gname in ["all", "execution"]:
           f"{len(set(step[e]))} step types (same recipe, blind scores within {args.tol} SD)")
     print(f"  {'score':<18} {'AUROC [95% CI]':>22} {'pair accuracy [95% CI]':>26}")
     for name, s in {"constant": np.zeros(len(step)), **{k: bs[k] for k in BLIND + ["sum"]}, **methods}.items():
-        (auc, acc), lo, hi = pair_metrics(s[e], s[c])
+        (auc, acc), lo, hi = pair_metrics(s[e], s[c], clusters=rec[e] if args.cluster_boot else None)
         print(f"  {name:<18} {auc:6.3f} [{lo[0]:.3f}, {hi[0]:.3f}]   {acc:6.3f} [{lo[1]:.3f}, {hi[1]:.3f}]")
 
 if args.pairs_out:

@@ -1,0 +1,402 @@
+Robustness checks for audit.py (A: trees, B: tolerances, C: trees without step order, D: recording-level bootstrap).
+
+A. Gain over timing with gradient-boosted trees as the timing model (--timing_model trees).
+
+=== EgoPER, authors' AMNAR outputs
+
+all errors vs correct steps: 504 vs 1783, 188 recordings; blind scores alone: AUROC 0.852
+  score                      AUROC [95% CI]   blind+            gain [95% CI]
+  constant            0.500 [0.500, 0.500]    0.852   +0.000 [+0.000, +0.000]
+  blind sum           0.623 [0.588, 0.657]    0.852   +0.000 [+0.000, +0.000]
+  amnar               0.680 [0.652, 0.708]    0.865   +0.013 [-0.002, +0.028]
+
+execution errors vs correct steps: 358 vs 1783, 188 recordings; blind scores alone: AUROC 0.809
+  score                      AUROC [95% CI]   blind+            gain [95% CI]
+  constant            0.500 [0.500, 0.500]    0.809   +0.000 [+0.000, +0.000]
+  blind sum           0.552 [0.508, 0.594]    0.809   +0.000 [+0.000, +0.000]
+  amnar               0.679 [0.646, 0.713]    0.819   +0.009 [-0.010, +0.029]
+
+procedural errors vs correct steps: 104 vs 1783, 188 recordings; blind scores alone: AUROC 0.991
+  score                      AUROC [95% CI]   blind+            gain [95% CI]
+  constant            0.500 [0.500, 0.500]    0.991   +0.000 [+0.000, +0.000]
+  blind sum           0.795 [0.759, 0.833]    0.991   +0.000 [+0.000, +0.000]
+  amnar               0.690 [0.638, 0.739]    0.989   -0.002 [-0.005, +0.001]
+
+
+=== EgoPER, our retrained AMNAR
+
+all errors vs correct steps: 504 vs 1783, 188 recordings; blind scores alone: AUROC 0.852
+  score                      AUROC [95% CI]   blind+            gain [95% CI]
+  constant            0.500 [0.500, 0.500]    0.852   +0.000 [+0.000, +0.000]
+  blind sum           0.623 [0.588, 0.657]    0.852   +0.000 [+0.000, +0.000]
+  amnar               0.674 [0.647, 0.700]    0.850   -0.002 [-0.014, +0.011]
+
+execution errors vs correct steps: 358 vs 1783, 188 recordings; blind scores alone: AUROC 0.809
+  score                      AUROC [95% CI]   blind+            gain [95% CI]
+  constant            0.500 [0.500, 0.500]    0.809   +0.000 [+0.000, +0.000]
+  blind sum           0.552 [0.508, 0.594]    0.809   +0.000 [+0.000, +0.000]
+  amnar               0.645 [0.613, 0.677]    0.817   +0.008 [-0.006, +0.022]
+
+procedural errors vs correct steps: 104 vs 1783, 188 recordings; blind scores alone: AUROC 0.991
+  score                      AUROC [95% CI]   blind+            gain [95% CI]
+  constant            0.500 [0.500, 0.500]    0.991   +0.000 [+0.000, +0.000]
+  blind sum           0.795 [0.759, 0.833]    0.991   +0.000 [+0.000, +0.000]
+  amnar               0.770 [0.727, 0.810]    0.991   -0.000 [-0.004, +0.003]
+
+
+=== CaptainCook4D
+
+all errors vs correct steps: 1682 vs 1290, 219 recordings; blind scores alone: AUROC 0.672
+  score                      AUROC [95% CI]   blind+            gain [95% CI]
+  constant            0.500 [0.500, 0.500]    0.672   +0.000 [+0.000, +0.000]
+  blind sum           0.632 [0.587, 0.671]    0.672   +0.000 [+0.000, +0.000]
+  contrastive         0.503 [0.479, 0.527]    0.682   +0.010 [+0.001, +0.021]
+  identity            0.501 [0.474, 0.529]    0.669   -0.003 [-0.014, +0.008]
+  prototype           0.540 [0.513, 0.564]    0.678   +0.006 [-0.005, +0.018]
+  state_nn            0.522 [0.495, 0.547]    0.676   +0.004 [-0.008, +0.016]
+  world_model         0.510 [0.482, 0.538]    0.676   +0.005 [-0.006, +0.015]
+  amnar_dinov2        0.520 [0.498, 0.541]    0.680   +0.008 [-0.001, +0.018]
+  amnar_omnivore_s0   0.524 [0.498, 0.548]    0.664   -0.007 [-0.019, +0.005]
+  amnar_omnivore_s1   0.518 [0.493, 0.541]    0.674   +0.003 [-0.007, +0.013]
+  amnar_omnivore_s2   0.530 [0.502, 0.554]    0.671   -0.001 [-0.013, +0.010]
+  amnar_slowfast      0.530 [0.503, 0.557]    0.672   -0.000 [-0.011, +0.013]
+
+execution errors vs correct steps: 768 vs 1290, 218 recordings; blind scores alone: AUROC 0.613
+  score                      AUROC [95% CI]   blind+            gain [95% CI]
+  constant            0.500 [0.500, 0.500]    0.613   +0.000 [+0.000, +0.000]
+  blind sum           0.627 [0.584, 0.667]    0.613   +0.000 [+0.000, +0.000]
+  contrastive         0.502 [0.472, 0.534]    0.592   -0.021 [-0.038, -0.005]
+  identity            0.503 [0.475, 0.536]    0.592   -0.021 [-0.038, -0.005]
+  prototype           0.549 [0.518, 0.578]    0.604   -0.009 [-0.027, +0.009]
+  state_nn            0.539 [0.512, 0.566]    0.601   -0.011 [-0.027, +0.004]
+  world_model         0.513 [0.482, 0.545]    0.595   -0.018 [-0.033, -0.004]
+  amnar_dinov2        0.521 [0.496, 0.546]    0.605   -0.008 [-0.025, +0.006]
+  amnar_omnivore_s0   0.540 [0.511, 0.569]    0.597   -0.016 [-0.030, -0.003]
+  amnar_omnivore_s1   0.545 [0.517, 0.569]    0.606   -0.007 [-0.024, +0.010]
+  amnar_omnivore_s2   0.544 [0.516, 0.574]    0.600   -0.013 [-0.028, +0.003]
+  amnar_slowfast      0.533 [0.504, 0.560]    0.602   -0.011 [-0.028, +0.006]
+
+procedural errors vs correct steps: 471 vs 1290, 214 recordings; blind scores alone: AUROC 0.799
+  score                      AUROC [95% CI]   blind+            gain [95% CI]
+  constant            0.500 [0.500, 0.500]    0.799   +0.000 [+0.000, +0.000]
+  blind sum           0.647 [0.588, 0.701]    0.799   +0.000 [+0.000, +0.000]
+  contrastive         0.507 [0.473, 0.539]    0.807   +0.008 [-0.003, +0.022]
+  identity            0.498 [0.458, 0.539]    0.800   +0.001 [-0.007, +0.009]
+  prototype           0.516 [0.483, 0.553]    0.807   +0.009 [-0.001, +0.019]
+  state_nn            0.486 [0.455, 0.520]    0.807   +0.008 [-0.002, +0.018]
+  world_model         0.480 [0.437, 0.521]    0.798   -0.001 [-0.010, +0.009]
+  amnar_dinov2        0.515 [0.483, 0.546]    0.798   -0.001 [-0.010, +0.009]
+  amnar_omnivore_s0   0.497 [0.453, 0.537]    0.800   +0.001 [-0.010, +0.012]
+  amnar_omnivore_s1   0.497 [0.462, 0.530]    0.802   +0.003 [-0.008, +0.016]
+  amnar_omnivore_s2   0.509 [0.472, 0.545]    0.801   +0.003 [-0.007, +0.013]
+  amnar_slowfast      0.512 [0.470, 0.551]    0.805   +0.006 [-0.005, +0.018]
+
+
+B. Timing-matched pairs with stricter (--tol 0.5,0.5,1,1,1) and looser (--tol 1,1,3,3,3) tolerances.
+
+=== EgoPER, authors' AMNAR outputs, tolerances 0.5,0.5,1,1,1
+all errors: 171 pairs, 140 recordings, 36 step types (same recipe, blind scores within 0.5,0.5,1,1,1 SD)
+  score                      AUROC [95% CI]     pair accuracy [95% CI]
+  constant            0.500 [0.500, 0.500]    0.500 [0.500, 0.500]
+  duration            0.498 [0.486, 0.510]    0.474 [0.401, 0.550]
+  position            0.503 [0.491, 0.516]    0.553 [0.494, 0.614]
+  transition          0.504 [0.492, 0.517]    0.480 [0.433, 0.523]
+  rec_length          0.502 [0.484, 0.520]    0.520 [0.491, 0.553]
+  rec_duration        0.494 [0.474, 0.514]    0.474 [0.398, 0.550]
+  sum                 0.504 [0.494, 0.513]    0.485 [0.409, 0.561]
+  amnar               0.640 [0.576, 0.702]    0.632 [0.558, 0.699]
+
+execution errors: 162 pairs, 136 recordings, 33 step types (same recipe, blind scores within 0.5,0.5,1,1,1 SD)
+  score                      AUROC [95% CI]     pair accuracy [95% CI]
+  constant            0.500 [0.500, 0.500]    0.500 [0.500, 0.500]
+  duration            0.498 [0.485, 0.510]    0.475 [0.401, 0.556]
+  position            0.498 [0.484, 0.510]    0.528 [0.460, 0.590]
+  transition          0.506 [0.493, 0.520]    0.485 [0.438, 0.531]
+  rec_length          0.508 [0.491, 0.524]    0.528 [0.500, 0.559]
+  rec_duration        0.496 [0.474, 0.517]    0.469 [0.395, 0.549]
+  sum                 0.506 [0.496, 0.516]    0.475 [0.395, 0.550]
+  amnar               0.643 [0.579, 0.708]    0.642 [0.568, 0.716]
+
+=== EgoPER, authors' AMNAR outputs, tolerances 1,1,3,3,3
+all errors: 260 pairs, 172 recordings, 41 step types (same recipe, blind scores within 1,1,3,3,3 SD)
+  score                      AUROC [95% CI]     pair accuracy [95% CI]
+  constant            0.500 [0.500, 0.500]    0.500 [0.500, 0.500]
+  duration            0.498 [0.486, 0.510]    0.487 [0.425, 0.546]
+  position            0.502 [0.490, 0.514]    0.510 [0.460, 0.562]
+  transition          0.509 [0.490, 0.528]    0.498 [0.458, 0.533]
+  rec_length          0.516 [0.499, 0.533]    0.542 [0.515, 0.567]
+  rec_duration        0.503 [0.478, 0.528]    0.492 [0.435, 0.550]
+  sum                 0.513 [0.506, 0.520]    0.546 [0.492, 0.604]
+  amnar               0.640 [0.592, 0.684]    0.631 [0.577, 0.690]
+
+execution errors: 234 pairs, 171 recordings, 37 step types (same recipe, blind scores within 1,1,3,3,3 SD)
+  score                      AUROC [95% CI]     pair accuracy [95% CI]
+  constant            0.500 [0.500, 0.500]    0.500 [0.500, 0.500]
+  duration            0.503 [0.492, 0.515]    0.502 [0.440, 0.562]
+  position            0.496 [0.485, 0.506]    0.494 [0.440, 0.547]
+  transition          0.511 [0.489, 0.534]    0.502 [0.459, 0.543]
+  rec_length          0.520 [0.505, 0.535]    0.551 [0.526, 0.579]
+  rec_duration        0.505 [0.479, 0.531]    0.504 [0.436, 0.568]
+  sum                 0.516 [0.508, 0.524]    0.547 [0.483, 0.607]
+  amnar               0.635 [0.589, 0.686]    0.624 [0.566, 0.686]
+
+=== EgoPER, our retrained AMNAR, tolerances 0.5,0.5,1,1,1
+all errors: 171 pairs, 140 recordings, 36 step types (same recipe, blind scores within 0.5,0.5,1,1,1 SD)
+  score                      AUROC [95% CI]     pair accuracy [95% CI]
+  constant            0.500 [0.500, 0.500]    0.500 [0.500, 0.500]
+  duration            0.498 [0.486, 0.510]    0.474 [0.401, 0.550]
+  position            0.503 [0.491, 0.516]    0.553 [0.494, 0.614]
+  transition          0.504 [0.492, 0.517]    0.480 [0.433, 0.523]
+  rec_length          0.502 [0.484, 0.520]    0.520 [0.491, 0.553]
+  rec_duration        0.494 [0.474, 0.514]    0.474 [0.398, 0.550]
+  sum                 0.504 [0.494, 0.513]    0.485 [0.409, 0.561]
+  amnar               0.590 [0.529, 0.646]    0.605 [0.526, 0.675]
+
+execution errors: 162 pairs, 136 recordings, 33 step types (same recipe, blind scores within 0.5,0.5,1,1,1 SD)
+  score                      AUROC [95% CI]     pair accuracy [95% CI]
+  constant            0.500 [0.500, 0.500]    0.500 [0.500, 0.500]
+  duration            0.498 [0.485, 0.510]    0.475 [0.401, 0.556]
+  position            0.498 [0.484, 0.510]    0.528 [0.460, 0.590]
+  transition          0.506 [0.493, 0.520]    0.485 [0.438, 0.531]
+  rec_length          0.508 [0.491, 0.524]    0.528 [0.500, 0.559]
+  rec_duration        0.496 [0.474, 0.517]    0.469 [0.395, 0.549]
+  sum                 0.506 [0.496, 0.516]    0.475 [0.395, 0.550]
+  amnar               0.577 [0.520, 0.635]    0.583 [0.509, 0.661]
+
+=== EgoPER, our retrained AMNAR, tolerances 1,1,3,3,3
+all errors: 260 pairs, 172 recordings, 41 step types (same recipe, blind scores within 1,1,3,3,3 SD)
+  score                      AUROC [95% CI]     pair accuracy [95% CI]
+  constant            0.500 [0.500, 0.500]    0.500 [0.500, 0.500]
+  duration            0.498 [0.486, 0.510]    0.487 [0.425, 0.546]
+  position            0.502 [0.490, 0.514]    0.510 [0.460, 0.562]
+  transition          0.509 [0.490, 0.528]    0.498 [0.458, 0.533]
+  rec_length          0.516 [0.499, 0.533]    0.542 [0.515, 0.567]
+  rec_duration        0.503 [0.478, 0.528]    0.492 [0.435, 0.550]
+  sum                 0.513 [0.506, 0.520]    0.546 [0.492, 0.604]
+  amnar               0.595 [0.552, 0.637]    0.617 [0.556, 0.675]
+
+execution errors: 234 pairs, 171 recordings, 37 step types (same recipe, blind scores within 1,1,3,3,3 SD)
+  score                      AUROC [95% CI]     pair accuracy [95% CI]
+  constant            0.500 [0.500, 0.500]    0.500 [0.500, 0.500]
+  duration            0.503 [0.492, 0.515]    0.502 [0.440, 0.562]
+  position            0.496 [0.485, 0.506]    0.494 [0.440, 0.547]
+  transition          0.511 [0.489, 0.534]    0.502 [0.459, 0.543]
+  rec_length          0.520 [0.505, 0.535]    0.551 [0.526, 0.579]
+  rec_duration        0.505 [0.479, 0.531]    0.504 [0.436, 0.568]
+  sum                 0.516 [0.508, 0.524]    0.547 [0.483, 0.607]
+  amnar               0.572 [0.527, 0.621]    0.596 [0.536, 0.660]
+
+=== CaptainCook4D, tolerances 0.5,0.5,1,1,1
+all errors: 51 pairs, 47 recordings, 46 step types (same recipe, blind scores within 0.5,0.5,1,1,1 SD)
+  score                      AUROC [95% CI]     pair accuracy [95% CI]
+  constant            0.500 [0.500, 0.500]    0.500 [0.500, 0.500]
+  duration            0.519 [0.486, 0.559]    0.588 [0.451, 0.706]
+  position            0.499 [0.473, 0.524]    0.412 [0.324, 0.500]
+  transition          0.497 [0.467, 0.531]    0.490 [0.422, 0.569]
+  rec_length          0.500 [0.500, 0.500]    0.500 [0.500, 0.500]
+  rec_duration        0.433 [0.347, 0.512]    0.412 [0.275, 0.549]
+  sum                 0.493 [0.471, 0.511]    0.451 [0.314, 0.588]
+  contrastive         0.550 [0.442, 0.655]    0.529 [0.392, 0.667]
+  identity            0.455 [0.343, 0.562]    0.451 [0.314, 0.588]
+  prototype           0.416 [0.309, 0.520]    0.412 [0.294, 0.529]
+  state_nn            0.368 [0.253, 0.483]    0.333 [0.216, 0.471]
+  world_model         0.405 [0.303, 0.515]    0.412 [0.275, 0.529]
+  amnar_dinov2        0.517 [0.407, 0.635]    0.471 [0.333, 0.608]
+  amnar_omnivore_s0   0.549 [0.446, 0.659]    0.647 [0.510, 0.784]
+  amnar_omnivore_s1   0.523 [0.399, 0.642]    0.569 [0.412, 0.706]
+  amnar_omnivore_s2   0.514 [0.417, 0.603]    0.510 [0.373, 0.647]
+  amnar_slowfast      0.545 [0.424, 0.672]    0.529 [0.392, 0.667]
+
+execution errors: 35 pairs, 37 recordings, 33 step types (same recipe, blind scores within 0.5,0.5,1,1,1 SD)
+  score                      AUROC [95% CI]     pair accuracy [95% CI]
+  constant            0.500 [0.500, 0.500]    0.500 [0.500, 0.500]
+  duration            0.513 [0.461, 0.562]    0.571 [0.400, 0.743]
+  position            0.498 [0.467, 0.526]    0.471 [0.371, 0.571]
+  transition          0.505 [0.460, 0.556]    0.500 [0.414, 0.586]
+  rec_length          0.500 [0.500, 0.500]    0.500 [0.500, 0.500]
+  rec_duration        0.446 [0.354, 0.534]    0.457 [0.286, 0.629]
+  sum                 0.494 [0.467, 0.521]    0.514 [0.343, 0.686]
+  contrastive         0.522 [0.393, 0.663]    0.457 [0.314, 0.629]
+  identity            0.422 [0.291, 0.555]    0.400 [0.257, 0.571]
+  prototype           0.323 [0.212, 0.433]    0.371 [0.200, 0.514]
+  state_nn            0.346 [0.219, 0.470]    0.343 [0.200, 0.514]
+  world_model         0.339 [0.217, 0.451]    0.371 [0.229, 0.515]
+  amnar_dinov2        0.528 [0.372, 0.668]    0.514 [0.343, 0.658]
+  amnar_omnivore_s0   0.612 [0.482, 0.730]    0.771 [0.629, 0.886]
+  amnar_omnivore_s1   0.552 [0.397, 0.703]    0.600 [0.429, 0.743]
+  amnar_omnivore_s2   0.493 [0.376, 0.610]    0.514 [0.343, 0.686]
+  amnar_slowfast      0.567 [0.431, 0.709]    0.514 [0.371, 0.657]
+
+=== CaptainCook4D, tolerances 1,1,3,3,3
+all errors: 280 pairs, 144 recordings, 188 step types (same recipe, blind scores within 1,1,3,3,3 SD)
+  score                      AUROC [95% CI]     pair accuracy [95% CI]
+  constant            0.500 [0.500, 0.500]    0.500 [0.500, 0.500]
+  duration            0.520 [0.504, 0.535]    0.579 [0.518, 0.636]
+  position            0.517 [0.503, 0.531]    0.534 [0.484, 0.580]
+  transition          0.528 [0.502, 0.555]    0.541 [0.495, 0.586]
+  rec_length          0.500 [0.500, 0.500]    0.500 [0.500, 0.500]
+  rec_duration        0.522 [0.495, 0.552]    0.514 [0.454, 0.571]
+  sum                 0.519 [0.510, 0.531]    0.593 [0.532, 0.654]
+  contrastive         0.506 [0.459, 0.554]    0.504 [0.446, 0.561]
+  identity            0.506 [0.457, 0.551]    0.518 [0.457, 0.575]
+  prototype           0.524 [0.475, 0.575]    0.532 [0.471, 0.593]
+  state_nn            0.493 [0.444, 0.540]    0.500 [0.443, 0.557]
+  world_model         0.487 [0.442, 0.536]    0.468 [0.411, 0.525]
+  amnar_dinov2        0.504 [0.456, 0.550]    0.500 [0.443, 0.557]
+  amnar_omnivore_s0   0.523 [0.479, 0.568]    0.527 [0.468, 0.586]
+  amnar_omnivore_s1   0.507 [0.459, 0.558]    0.534 [0.477, 0.593]
+  amnar_omnivore_s2   0.514 [0.464, 0.564]    0.502 [0.441, 0.562]
+  amnar_slowfast      0.520 [0.471, 0.566]    0.507 [0.446, 0.564]
+
+execution errors: 190 pairs, 134 recordings, 142 step types (same recipe, blind scores within 1,1,3,3,3 SD)
+  score                      AUROC [95% CI]     pair accuracy [95% CI]
+  constant            0.500 [0.500, 0.500]    0.500 [0.500, 0.500]
+  duration            0.505 [0.485, 0.525]    0.532 [0.458, 0.600]
+  position            0.521 [0.504, 0.538]    0.561 [0.503, 0.618]
+  transition          0.524 [0.495, 0.553]    0.529 [0.474, 0.582]
+  rec_length          0.500 [0.500, 0.500]    0.500 [0.500, 0.500]
+  rec_duration        0.512 [0.479, 0.544]    0.516 [0.447, 0.584]
+  sum                 0.512 [0.502, 0.524]    0.589 [0.521, 0.653]
+  contrastive         0.514 [0.461, 0.569]    0.484 [0.421, 0.553]
+  identity            0.484 [0.428, 0.545]    0.489 [0.421, 0.563]
+  prototype           0.498 [0.444, 0.553]    0.526 [0.463, 0.600]
+  state_nn            0.483 [0.423, 0.541]    0.489 [0.416, 0.558]
+  world_model         0.476 [0.420, 0.530]    0.468 [0.389, 0.542]
+  amnar_dinov2        0.525 [0.465, 0.581]    0.516 [0.447, 0.584]
+  amnar_omnivore_s0   0.544 [0.488, 0.603]    0.566 [0.492, 0.634]
+  amnar_omnivore_s1   0.558 [0.494, 0.619]    0.571 [0.503, 0.642]
+  amnar_omnivore_s2   0.536 [0.472, 0.595]    0.511 [0.439, 0.582]
+  amnar_slowfast      0.504 [0.447, 0.557]    0.453 [0.384, 0.521]
+
+C. Gain over trees without the step-order score (--timing_model trees --no_order).
+
+=== EgoPER, authors' AMNAR outputs
+
+all errors vs correct steps: 504 vs 1783, 188 recordings; blind scores alone: AUROC 0.764
+  score                      AUROC [95% CI]   blind+            gain [95% CI]
+  constant            0.500 [0.500, 0.500]    0.764   +0.000 [+0.000, +0.000]
+  blind sum           0.623 [0.588, 0.657]    0.814   +0.050 [+0.035, +0.067]
+  amnar               0.680 [0.652, 0.708]    0.785   +0.022 [+0.001, +0.042]
+
+execution errors vs correct steps: 358 vs 1783, 188 recordings; blind scores alone: AUROC 0.784
+  score                      AUROC [95% CI]   blind+            gain [95% CI]
+  constant            0.500 [0.500, 0.500]    0.784   +0.000 [+0.000, +0.000]
+  blind sum           0.552 [0.508, 0.594]    0.784   -0.000 [-0.014, +0.014]
+  amnar               0.679 [0.646, 0.713]    0.789   +0.004 [-0.018, +0.028]
+
+procedural errors vs correct steps: 104 vs 1783, 188 recordings; blind scores alone: AUROC 0.901
+  score                      AUROC [95% CI]   blind+            gain [95% CI]
+  constant            0.500 [0.500, 0.500]    0.901   +0.000 [+0.000, +0.000]
+  blind sum           0.795 [0.759, 0.833]    0.977   +0.076 [+0.041, +0.118]
+  amnar               0.690 [0.638, 0.739]    0.887   -0.014 [-0.036, +0.008]
+
+
+=== EgoPER, our retrained AMNAR
+
+all errors vs correct steps: 504 vs 1783, 188 recordings; blind scores alone: AUROC 0.764
+  score                      AUROC [95% CI]   blind+            gain [95% CI]
+  constant            0.500 [0.500, 0.500]    0.764   +0.000 [+0.000, +0.000]
+  blind sum           0.623 [0.588, 0.657]    0.814   +0.050 [+0.035, +0.067]
+  amnar               0.674 [0.647, 0.700]    0.767   +0.004 [-0.017, +0.024]
+
+execution errors vs correct steps: 358 vs 1783, 188 recordings; blind scores alone: AUROC 0.784
+  score                      AUROC [95% CI]   blind+            gain [95% CI]
+  constant            0.500 [0.500, 0.500]    0.784   +0.000 [+0.000, +0.000]
+  blind sum           0.552 [0.508, 0.594]    0.784   -0.000 [-0.014, +0.014]
+  amnar               0.645 [0.613, 0.677]    0.775   -0.009 [-0.028, +0.012]
+
+procedural errors vs correct steps: 104 vs 1783, 188 recordings; blind scores alone: AUROC 0.901
+  score                      AUROC [95% CI]   blind+            gain [95% CI]
+  constant            0.500 [0.500, 0.500]    0.901   +0.000 [+0.000, +0.000]
+  blind sum           0.795 [0.759, 0.833]    0.977   +0.076 [+0.041, +0.118]
+  amnar               0.770 [0.727, 0.810]    0.920   +0.019 [-0.004, +0.046]
+
+
+D. Pair CIs resampling the error step's recording (--cluster_boot).
+
+=== EgoPER, authors' AMNAR outputs
+all errors: 231 pairs, 165 recordings, 41 step types (same recipe, blind scores within 0.75,0.75,2,2,2 SD)
+  score                      AUROC [95% CI]     pair accuracy [95% CI]
+  constant            0.500 [0.500, 0.500]    0.500 [0.500, 0.500]
+  duration            0.498 [0.487, 0.509]    0.496 [0.431, 0.566]
+  position            0.505 [0.493, 0.517]    0.541 [0.491, 0.591]
+  transition          0.511 [0.498, 0.524]    0.485 [0.448, 0.520]
+  rec_length          0.521 [0.504, 0.544]    0.548 [0.518, 0.583]
+  rec_duration        0.498 [0.465, 0.533]    0.494 [0.407, 0.573]
+  sum                 0.512 [0.502, 0.522]    0.532 [0.458, 0.606]
+  amnar               0.640 [0.592, 0.691]    0.628 [0.562, 0.691]
+
+execution errors: 214 pairs, 164 recordings, 37 step types (same recipe, blind scores within 0.75,0.75,2,2,2 SD)
+  score                      AUROC [95% CI]     pair accuracy [95% CI]
+  constant            0.500 [0.500, 0.500]    0.500 [0.500, 0.500]
+  duration            0.500 [0.489, 0.511]    0.502 [0.435, 0.574]
+  position            0.504 [0.492, 0.515]    0.523 [0.469, 0.571]
+  transition          0.515 [0.500, 0.529]    0.495 [0.460, 0.530]
+  rec_length          0.526 [0.507, 0.549]    0.556 [0.525, 0.589]
+  rec_duration        0.502 [0.465, 0.538]    0.500 [0.414, 0.582]
+  sum                 0.515 [0.505, 0.527]    0.533 [0.451, 0.613]
+  amnar               0.638 [0.582, 0.694]    0.626 [0.560, 0.692]
+
+=== EgoPER, our retrained AMNAR
+all errors: 231 pairs, 165 recordings, 41 step types (same recipe, blind scores within 0.75,0.75,2,2,2 SD)
+  score                      AUROC [95% CI]     pair accuracy [95% CI]
+  constant            0.500 [0.500, 0.500]    0.500 [0.500, 0.500]
+  duration            0.498 [0.487, 0.509]    0.496 [0.431, 0.566]
+  position            0.505 [0.493, 0.517]    0.541 [0.491, 0.591]
+  transition          0.511 [0.498, 0.524]    0.485 [0.448, 0.520]
+  rec_length          0.521 [0.504, 0.544]    0.548 [0.518, 0.583]
+  rec_duration        0.498 [0.465, 0.533]    0.494 [0.407, 0.573]
+  sum                 0.512 [0.502, 0.522]    0.532 [0.458, 0.606]
+  amnar               0.600 [0.556, 0.646]    0.630 [0.565, 0.694]
+
+execution errors: 214 pairs, 164 recordings, 37 step types (same recipe, blind scores within 0.75,0.75,2,2,2 SD)
+  score                      AUROC [95% CI]     pair accuracy [95% CI]
+  constant            0.500 [0.500, 0.500]    0.500 [0.500, 0.500]
+  duration            0.500 [0.489, 0.511]    0.502 [0.435, 0.574]
+  position            0.504 [0.492, 0.515]    0.523 [0.469, 0.571]
+  transition          0.515 [0.500, 0.529]    0.495 [0.460, 0.530]
+  rec_length          0.526 [0.507, 0.549]    0.556 [0.525, 0.589]
+  rec_duration        0.502 [0.465, 0.538]    0.500 [0.414, 0.582]
+  sum                 0.515 [0.505, 0.527]    0.533 [0.451, 0.613]
+  amnar               0.581 [0.537, 0.626]    0.605 [0.538, 0.673]
+
+=== CaptainCook4D
+all errors: 164 pairs, 112 recordings, 124 step types (same recipe, blind scores within 0.75,0.75,2,2,2 SD)
+  score                      AUROC [95% CI]     pair accuracy [95% CI]
+  constant            0.500 [0.500, 0.500]    0.500 [0.500, 0.500]
+  duration            0.506 [0.490, 0.524]    0.530 [0.463, 0.606]
+  position            0.505 [0.489, 0.525]    0.463 [0.396, 0.530]
+  transition          0.514 [0.482, 0.544]    0.512 [0.460, 0.561]
+  rec_length          0.500 [0.500, 0.500]    0.500 [0.500, 0.500]
+  rec_duration        0.505 [0.447, 0.561]    0.506 [0.389, 0.629]
+  sum                 0.511 [0.496, 0.529]    0.561 [0.459, 0.653]
+  contrastive         0.526 [0.465, 0.584]    0.512 [0.443, 0.579]
+  identity            0.474 [0.417, 0.534]    0.476 [0.404, 0.550]
+  prototype           0.518 [0.456, 0.583]    0.524 [0.443, 0.605]
+  state_nn            0.462 [0.390, 0.531]    0.445 [0.371, 0.522]
+  world_model         0.479 [0.420, 0.540]    0.476 [0.396, 0.555]
+  amnar_dinov2        0.517 [0.452, 0.586]    0.488 [0.411, 0.571]
+  amnar_omnivore_s0   0.542 [0.467, 0.610]    0.558 [0.467, 0.644]
+  amnar_omnivore_s1   0.519 [0.450, 0.591]    0.530 [0.451, 0.610]
+  amnar_omnivore_s2   0.491 [0.422, 0.555]    0.494 [0.408, 0.580]
+  amnar_slowfast      0.486 [0.422, 0.547]    0.482 [0.400, 0.565]
+
+execution errors: 114 pairs, 94 recordings, 93 step types (same recipe, blind scores within 0.75,0.75,2,2,2 SD)
+  score                      AUROC [95% CI]     pair accuracy [95% CI]
+  constant            0.500 [0.500, 0.500]    0.500 [0.500, 0.500]
+  duration            0.502 [0.479, 0.528]    0.518 [0.435, 0.603]
+  position            0.503 [0.484, 0.521]    0.478 [0.402, 0.544]
+  transition          0.510 [0.474, 0.548]    0.518 [0.459, 0.579]
+  rec_length          0.500 [0.500, 0.500]    0.500 [0.500, 0.500]
+  rec_duration        0.494 [0.424, 0.553]    0.500 [0.373, 0.627]
+  sum                 0.505 [0.484, 0.525]    0.535 [0.413, 0.655]
+  contrastive         0.520 [0.447, 0.608]    0.447 [0.356, 0.550]
+  identity            0.463 [0.388, 0.539]    0.447 [0.363, 0.525]
+  prototype           0.473 [0.401, 0.551]    0.518 [0.425, 0.609]
+  state_nn            0.462 [0.387, 0.539]    0.447 [0.357, 0.542]
+  world_model         0.466 [0.390, 0.540]    0.456 [0.351, 0.561]
+  amnar_dinov2        0.527 [0.444, 0.607]    0.509 [0.421, 0.598]
+  amnar_omnivore_s0   0.569 [0.484, 0.662]    0.610 [0.511, 0.716]
+  amnar_omnivore_s1   0.551 [0.475, 0.632]    0.561 [0.479, 0.651]
+  amnar_omnivore_s2   0.484 [0.405, 0.559]    0.482 [0.384, 0.571]
+  amnar_slowfast      0.494 [0.430, 0.556]    0.456 [0.373, 0.543]
